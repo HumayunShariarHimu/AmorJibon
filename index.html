@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI অমরত্ব — ভার্চুয়াল উত্তরাধিকার সিস্টেম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+Bengali:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════ RESET & BASE ═══════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090d; --surf:#0d1017; --card:#111520; --card-h:#161c2a;
+  --brd:#1a2130; --brd-h:#2a3550;
+  --gold:#c9a96e; --gold-b:#e0c080; --gold-d:#7a6440;
+  --gold-gl:rgba(201,169,110,.18);
+  --txt:#ddd0b8; --txt-m:#9a8e78; --muted:#4a4438;
+  --danger:#c05048; --success:#5a9a6a;
+  --rel-parent:#6a9f7a; --rel-child:#7a8fb0;
+  --rel-romantic:#b07a8f; --rel-friend:#a09060; --rel-colleague:#7a9ab0;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:'Noto Serif Bengali','EB Garamond',serif;
+  line-height:1.75;min-height:100vh;overflow-x:hidden;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:2px}
+::selection{background:var(--gold-gl);color:var(--gold-b)}
+
+/* ═══════ ANIMATIONS ═══════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes floatInf{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 14px rgba(201,169,110,.5))}50%{filter:drop-shadow(0 0 34px rgba(201,169,110,.95))}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+
+.fu{animation:fadeUp .5s ease both}
+.fi{animation:fadeIn .4s ease both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
+.d4{animation-delay:.32s}.d5{animation-delay:.40s}.d6{animation-delay:.48s}
+
+/* ═══════ PARTICLES CANVAS ═══════ */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.65}
+
+/* ═══════ SCREENS ═══════ */
+.screen{position:relative;z-index:1;display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ═══════ SHARED LAYOUT ═══════ */
+.center-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:44px 20px;text-align:center}
+.content-wrap{max-width:700px;margin:0 auto;width:100%;padding:28px 20px 80px}
+.narrow{max-width:520px}
+.wide{max-width:880px}
+
+/* ═══════ TYPOGRAPHY ═══════ */
+.title-xl{font-family:'Playfair Display',serif;font-size:clamp(38px,7vw,70px);color:var(--gold);font-weight:700;line-height:1.1;letter-spacing:-1px}
+.title-lg{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,36px);color:var(--gold);font-weight:700}
+.title-md{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);font-weight:600}
+.subtitle{font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);font-size:clamp(14px,2vw,19px)}
+.body-text{color:var(--txt-m);line-height:2.1;font-size:14px}
+.label{display:block;font-size:11px;color:var(--gold-d);margin-bottom:7px;letter-spacing:.7px;text-transform:uppercase}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.65}
+
+/* ═══════ DIVIDER ═══════ */
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px}
+.divider::before{background:linear-gradient(to right,transparent,var(--brd))}
+.divider::after{background:linear-gradient(to left,transparent,var(--brd))}
+.divider span{color:var(--gold-d);font-size:13px;white-space:nowrap}
+
+/* ═══════ CARD ═══════ */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:24px}
+.card-hover{transition:all .22s;cursor:pointer}
+.card-hover:hover{background:var(--card-h);border-color:var(--gold-d);transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 20px var(--gold-gl)}
+
+/* ═══════ FORM ELEMENTS ═══════ */
+.field{margin-bottom:18px}
+.field input,.field textarea,.field select{
+  width:100%;background:var(--surf);border:1px solid var(--brd);
+  border-radius:8px;color:var(--txt);
+  font-family:'Noto Serif Bengali','EB Garamond',serif;
+  font-size:14px;padding:10px 14px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  resize:vertical;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--gold-d);
+  box-shadow:0 0 0 3px var(--gold-gl);
+}
+.field select option{background:var(--card)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.field-row{grid-template-columns:1fr}}
+
+/* ═══════ BUTTONS ═══════ */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  border:none;border-radius:8px;cursor:pointer;
+  font-family:'Noto Serif Bengali',serif;font-weight:500;
+  font-size:14px;padding:11px 22px;transition:all .18s;
+  text-decoration:none;white-space:nowrap;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,#b8902a,#d0a840);color:#080600;box-shadow:0 2px 12px rgba(201,169,110,.2)}
+.btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#c8a040,#e0c070);box-shadow:0 4px 22px rgba(201,169,110,.45)}
+.btn-secondary{background:transparent;color:var(--gold);border:1px solid var(--brd)}
+.btn-secondary:hover:not(:disabled){background:var(--card);border-color:var(--gold-d)}
+.btn-ghost{background:transparent;color:var(--muted);border:none;padding:7px 14px;font-size:13px}
+.btn-ghost:hover:not(:disabled){background:var(--surf);color:var(--txt-m)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid rgba(192,80,72,.35)}
+.btn-danger:hover:not(:disabled){background:rgba(192,80,72,.12);border-color:var(--danger)}
+.btn-success{background:transparent;color:var(--success);border:1px solid rgba(90,154,106,.35)}
+.btn-success:hover:not(:disabled){background:rgba(90,154,106,.12)}
+.btn-sm{font-size:13px;padding:7px 16px}
+.btn-full{width:100%;justify-content:center}
+.btn-icon{padding:8px;width:36px;height:36px;justify-content:center}
+
+/* ═══════ TAG / BADGE ═══════ */
+.tag{
+  display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;
+  background:rgba(201,169,110,.12);color:var(--gold-d);
+  border:1px solid rgba(122,100,64,.4);letter-spacing:.4px;
+}
+
+/* ═══════ ALERT ═══════ */
+.alert{border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.7;margin-bottom:16px}
+.alert-error{background:rgba(192,80,72,.12);border:1px solid rgba(192,80,72,.35);color:var(--danger)}
+.alert-success{background:rgba(90,154,106,.12);border:1px solid rgba(90,154,106,.35);color:var(--success)}
+.alert-info{background:rgba(201,169,110,.1);border:1px solid rgba(122,100,64,.35);color:var(--gold-d)}
+
+/* ═══════ SPINNER ═══════ */
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid var(--gold-d);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+
+/* ═══════ STEP BAR ═══════ */
+.step-bar{display:flex;gap:6px;margin-bottom:32px}
+.step-item{flex:1;cursor:default}
+.step-item.done{cursor:pointer}
+.step-line{height:3px;border-radius:2px;margin-bottom:7px;transition:background .3s}
+.step-line.active{background:linear-gradient(90deg,var(--gold),var(--gold-d))}
+.step-line.done{background:var(--gold)}
+.step-line.pending{background:var(--brd)}
+.step-label{font-size:10px;text-align:center;letter-spacing:.5px;transition:color .2s}
+.step-label.active{color:var(--gold)}
+.step-label.done{color:var(--gold-d)}
+.step-label.pending{color:var(--muted)}
+
+/* ═══════ TOP NAV ═══════ */
+.topnav{
+  position:sticky;top:0;z-index:20;
+  background:rgba(17,21,32,.92);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--brd);
+  padding:12px 20px;display:flex;align-items:center;gap:12px;
+}
+.topnav .persona-avatar{font-size:32px;filter:drop-shadow(0 0 10px rgba(201,169,110,.6))}
+.topnav .persona-info .name{font-family:'Playfair Display',serif;font-weight:600;font-size:15px;color:var(--txt)}
+.topnav .persona-info .meta{font-size:11px;color:var(--muted)}
+
+/* ═══════ CHAT MESSAGES ═══════ */
+.chat-area{flex:1;overflow-y:auto;padding:24px 20px}
+.chat-inner{max-width:760px;margin:0 auto}
+.msg{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;animation:slideIn .3s ease}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{font-size:28px;flex-shrink:0;margin-top:2px;filter:drop-shadow(0 0 8px rgba(201,169,110,.5))}
+.msg-avatar.user{font-size:22px;width:36px;height:36px;border-radius:50%;background:var(--surf);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;margin-top:0}
+.bubble{
+  max-width:74%;padding:13px 17px;font-size:14px;line-height:1.85;white-space:pre-wrap;
+}
+.bubble.ai{
+  background:var(--card);border:1px solid var(--brd);
+  border-radius:16px 16px 16px 4px;color:var(--txt);
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.bubble.user{
+  background:linear-gradient(135deg,#b8902a,#d0a840);
+  border-radius:16px 16px 4px 16px;color:#080600;
+  box-shadow:0 4px 16px rgba(201,169,110,.3);
+}
+.bubble-sender{font-size:11px;color:var(--gold-d);margin-bottom:5px;font-weight:600;letter-spacing:.4px}
+.cursor-blink{animation:blink .7s step-end infinite;margin-left:1px}
+
+/* ═══════ CHAT INPUT BAR ═══════ */
+.chat-input-bar{
+  background:rgba(17,21,32,.92);backdrop-filter:blur(14px);
+  border-top:1px solid var(--brd);padding:14px 20px;
+}
+.chat-input-inner{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+.chat-input-bar textarea{
+  flex:1;background:var(--surf);border:1px solid var(--brd);
+  border-radius:8px;color:var(--txt);
+  font-family:'Noto Serif Bengali',serif;font-size:14px;
+  padding:10px 14px;outline:none;resize:none;
+  max-height:130px;overflow-y:auto;
+  transition:border-color .2s;
+}
+.chat-input-bar textarea:focus{border-color:var(--gold-d)}
+
+/* ═══════ PERSONA GRID ═══════ */
+.persona-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.persona-card-lib{display:flex;flex-direction:column}
+.persona-card-lib .actions{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.persona-card-lib .pname{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.persona-card-lib .pmeta{font-size:12px;color:var(--muted);margin-top:2px}
+.persona-card-lib .pdesc{font-size:12px;color:var(--txt-m);line-height:1.75;margin:12px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.persona-card-lib .tag-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+
+/* ═══════ HOME PERSONA CARDS ═══════ */
+.home-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:820px}
+.home-pcard{
+  background:var(--card);border:1px solid var(--brd);border-radius:14px;
+  padding:22px 28px;cursor:pointer;min-width:155px;max-width:195px;
+  transition:all .22s;text-align:center;
+}
+.home-pcard:hover{background:var(--card-h);border-color:var(--gold-d);transform:translateY(-5px);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 20px var(--gold-gl)}
+.home-pcard .avatar{font-size:38px;margin-bottom:10px;transition:filter .2s}
+.home-pcard:hover .avatar{filter:drop-shadow(0 0 14px rgba(201,169,110,.85))}
+.home-pcard .pname{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--txt)}
+.home-pcard .pmeta{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* ═══════ RELATIONSHIP CARDS ═══════ */
+.rel-cards{display:flex;flex-direction:column;gap:10px;max-width:560px;width:100%}
+.rel-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:10px;
+  padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;
+  transition:all .2s;
+}
+.rel-card:hover{transform:translateX(5px)}
+.rel-card .rel-icon{font-size:30px;flex-shrink:0;transition:filter .2s}
+.rel-card .rel-info{flex:1;min-width:0}
+.rel-card .rel-label{font-size:15px;font-weight:600;transition:color .2s}
+.rel-card .rel-note{font-size:11px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+.rel-card .rel-arrow{color:var(--muted);transition:color .2s;flex-shrink:0}
+.rel-card:hover .rel-arrow{color:inherit}
+/* Per-relationship hover colors */
+.rel-parent:hover{border-color:rgba(106,159,122,.55);color:var(--rel-parent)} .rel-parent:hover .rel-label{color:var(--rel-parent)} .rel-parent:hover .rel-icon{filter:drop-shadow(0 0 10px rgba(106,159,122,.8))} .rel-parent:hover .rel-arrow{color:var(--rel-parent)}
+.rel-child:hover{border-color:rgba(122,143,176,.55);color:var(--rel-child)} .rel-child:hover .rel-label{color:var(--rel-child)} .rel-child:hover .rel-icon{filter:drop-shadow(0 0 10px rgba(122,143,176,.8))} .rel-child:hover .rel-arrow{color:var(--rel-child)}
+.rel-romantic:hover{border-color:rgba(176,122,143,.55);color:var(--rel-romantic)} .rel-romantic:hover .rel-label{color:var(--rel-romantic)} .rel-romantic:hover .rel-icon{filter:drop-shadow(0 0 10px rgba(176,122,143,.8))} .rel-romantic:hover .rel-arrow{color:var(--rel-romantic)}
+.rel-friend:hover{border-color:rgba(160,144,96,.55);color:var(--rel-friend)} .rel-friend:hover .rel-label{color:var(--rel-friend)} .rel-friend:hover .rel-icon{filter:drop-shadow(0 0 10px rgba(160,144,96,.8))} .rel-friend:hover .rel-arrow{color:var(--rel-friend)}
+.rel-colleague:hover{border-color:rgba(122,154,176,.55);color:var(--rel-colleague)} .rel-colleague:hover .rel-label{color:var(--rel-colleague)} .rel-colleague:hover .rel-icon{filter:drop-shadow(0 0 10px rgba(122,154,176,.8))} .rel-colleague:hover .rel-arrow{color:var(--rel-colleague)}
+
+/* ═══════ MODAL ═══════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-box{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:36px;max-width:400px;width:100%;text-align:center;animation:fadeUp .3s ease}
+.modal-hidden{display:none}
+
+/* ═══════ PREVIEW TABLE ═══════ */
+.preview-item{margin-bottom:14px}
+.preview-item .pv-label{font-size:10px;color:var(--gold-d);letter-spacing:.6px;text-transform:uppercase;margin-bottom:3px}
+.preview-item .pv-val{font-size:13px;color:var(--txt-m);line-height:1.75}
+
+/* ═══════ EMPTY STATE ═══════ */
+.empty-state{text-align:center;padding:70px 24px;color:var(--muted)}
+.empty-state .empty-icon{font-size:52px;opacity:.35;margin-bottom:16px;display:block}
+.empty-state p{margin-bottom:20px}
+
+/* ═══════ FEATURES ROW ═══════ */
+.features{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+
+/* ═══════ SETUP CARD ═══════ */
+.setup-card{
+  background:var(--card);border:1px solid var(--brd);border-radius:18px;
+  padding:44px 38px;width:100%;max-width:500px;
+}
+.setup-logo{font-size:66px;animation:glow 3.5s ease infinite;line-height:1;display:block;text-align:center;margin-bottom:12px}
+
+/* ═══════ PASSWORD FIELD ═══════ */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:46px}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:4px}
+
+/* ═══════ SCROLLBAR FOR CHAT ═══════ */
+.chat-area::-webkit-scrollbar{width:4px}
+.chat-area::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:2px}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:600px){
+  .setup-card{padding:32px 24px}
+  .topnav{flex-wrap:wrap;gap:8px}
+  .bubble{max-width:90%}
+  .content-wrap{padding:20px 14px 60px}
+}
+</style>
+</head>
+<body>
+
+<!-- Particle Canvas -->
+<canvas id="particles"></canvas>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 1: SETUP
+════════════════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen active">
+  <div class="center-wrap">
+    <div class="setup-card fu narrow">
+      <span class="setup-logo">∞</span>
+      <h1 class="title-lg" style="text-align:center;margin-bottom:6px">AI Immortality</h1>
+      <p class="subtitle" style="text-align:center;margin-bottom:28px">GitHub Models Marketplace সংযোগ</p>
+      <div class="divider"><span>✦</span></div>
+
+      <!-- Token -->
+      <div class="field">
+        <label class="label">GitHub Personal Access Token <span style="color:var(--gold)">*</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="setup-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off"/>
+          <button class="pw-toggle" id="toggle-pw" onclick="togglePw()">👁</button>
+        </div>
+        <p class="hint">→ <a href="https://github.com/settings/tokens" target="_blank" style="color:var(--gold-d)">github.com/settings/tokens</a> থেকে Fine-grained token নিন। <code style="font-size:10px">models:read</code> permission দরকার।</p>
+      </div>
+
+      <!-- Model -->
+      <div class="field">
+        <label class="label">AI মডেল বেছে নিন</label>
+        <select id="setup-model"></select>
+        <p class="hint">পরে সেটিংস থেকে পরিবর্তন করা যাবে।</p>
+      </div>
+
+      <!-- Status -->
+      <div id="setup-alert" class="alert" style="display:none"></div>
+
+      <!-- Submit -->
+      <button class="btn btn-primary btn-full" id="setup-btn" onclick="setupConnect()">
+        <span>→</span> সংযোগ করুন ও শুরু করুন
+      </button>
+      <p class="hint" style="text-align:center;margin-top:16px">Token শুধু আপনার ব্রাউজারে সংরক্ষিত হয়। কোনো সার্ভারে পাঠানো হয় না।</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 2: HOME
+════════════════════════════════════════════════════════ -->
+<div id="screen-home" class="screen">
+  <div class="center-wrap">
+    <div class="fu">
+      <span style="font-size:84px;display:block;animation:glow 4s ease infinite,floatInf 7s ease infinite;line-height:1;margin-bottom:18px">∞</span>
+      <h1 class="title-xl">AI অমরত্ব</h1>
+      <p class="subtitle" style="margin-top:12px">মৃত্যুর পরেও আপনার ভার্চুয়াল উপস্থিতি</p>
+    </div>
+
+    <p class="body-text fi d2" style="max-width:580px;margin:28px 0 44px">
+      আপনার জ্ঞান, আবেগ, অনুভূতি ও জীবনদর্শন একটি ভার্চুয়াল ডিজিটাল সত্তায় সংরক্ষণ করুন।
+      আপনার প্রিয়জনেরা মৃত্যুর পরেও <em>সম্পর্কের প্রেক্ষাপট অনুযায়ী</em> আপনার সাথে কথা বলতে পারবেন।
+    </p>
+
+    <div class="fi d3" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:50px">
+      <button class="btn btn-primary" onclick="goCreate()"><span>✦</span> নতুন উত্তরাধিকার তৈরি করুন</button>
+      <button class="btn btn-secondary" id="home-library-btn" onclick="goScreen('library')" style="display:none"><span>📚</span> সংরক্ষিত সত্তা</button>
+      <button class="btn btn-ghost btn-sm" onclick="openSettings()"><span>⚙</span> <span id="home-model-label"></span></button>
+    </div>
+
+    <div class="home-cards fi d4" id="home-cards"></div>
+
+    <div class="features fi d5" id="home-features">
+      <span class="tag">সম্পর্ক-বিচারে ভিন্ন প্রতিক্রিয়া</span>
+      <span class="tag">জীবনদর্শন সংরক্ষণ</span>
+      <span class="tag">স্মৃতি ও অভিজ্ঞতা</span>
+      <span class="tag">একাধিক AI মডেল</span>
+      <span class="tag">Streaming উত্তর</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 3: CREATE / EDIT
+════════════════════════════════════════════════════════ -->
+<div id="screen-create" class="screen">
+  <div class="content-wrap">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:26px">
+      <button class="btn btn-ghost btn-sm" onclick="createBack()">← ফিরুন</button>
+      <div style="flex:1">
+        <div class="title-md" id="create-title">নতুন উত্তরাধিকার তৈরি করুন</div>
+        <div style="font-size:12px;color:var(--muted)" id="create-subtitle"></div>
+      </div>
+    </div>
+
+    <!-- Step bar -->
+    <div class="step-bar" id="step-bar">
+      <div class="step-item" data-step="0" onclick="stepClick(0)"><div class="step-line"></div><div class="step-label">👤 মূল পরিচয়</div></div>
+      <div class="step-item" data-step="1" onclick="stepClick(1)"><div class="step-line"></div><div class="step-label">📖 জীবনদর্শন</div></div>
+      <div class="step-item" data-step="2" onclick="stepClick(2)"><div class="step-line"></div><div class="step-label">🤝 সম্পর্ক</div></div>
+      <div class="step-item" data-step="3" onclick="stepClick(3)"><div class="step-line"></div><div class="step-label">✦ পূর্বাবলোকন</div></div>
+    </div>
+
+    <!-- Step 0 -->
+    <div id="step-0" class="fi">
+      <div class="field">
+        <label class="label">পূর্ণ নাম <span style="color:var(--gold)">*</span></label>
+        <input type="text" id="f-name" placeholder="যেমন: মোঃ আবদুল করিম"/>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="label">জন্মসাল</label>
+          <input type="text" id="f-birth" placeholder="যেমন: ১৯৬৫ / 1965"/>
+        </div>
+        <div class="field">
+          <label class="label">পেশা / পরিচয়</label>
+          <input type="text" id="f-profession" placeholder="শিক্ষক, চিকিৎসক, ব্যবসায়ী…"/>
+        </div>
+      </div>
+      <div class="divider"><span>ব্যক্তিত্ব</span></div>
+      <div class="field">
+        <label class="label">ব্যক্তিত্বের বৈশিষ্ট্য</label>
+        <textarea id="f-traits" rows="3" placeholder="যেমন: ধৈর্যশীল, রসিক, আবেগপ্রবণ, স্পষ্টভাষী, যত্নশীল, জেদী…"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="label">কথা বলার ভাষারীতি</label>
+          <input type="text" id="f-langstyle" placeholder="সহজ বাংলা, সিলেটি, আনুষ্ঠানিক…"/>
+          <p class="hint">এই ব্যক্তি কীভাবে কথা বলতেন।</p>
+        </div>
+        <div class="field">
+          <label class="label">রসিকতা ও হিউমার</label>
+          <input type="text" id="f-humor" placeholder="হালকা রসিকতা, শ্লেষাত্মক…"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div id="step-1" class="fi" style="display:none">
+      <div class="field">
+        <label class="label">জীবনদর্শন</label>
+        <textarea id="f-philosophy" rows="5" placeholder="জীবন, মানুষ ও জগৎ সম্পর্কে এই ব্যক্তির মূল দৃষ্টিভঙ্গি কী ছিল? কী বিশ্বাস করতেন?"></textarea>
+        <p class="hint">এটাই সত্তার মূল চরিত্র গঠন করবে — যত বিস্তারিত লিখবেন তত ভালো।</p>
+      </div>
+      <div class="field">
+        <label class="label">মূল মূল্যবোধ</label>
+        <textarea id="f-corevalues" rows="3" placeholder="যেমন: পরিবার সর্বোচ্চ, সততা অপরিহার্য, জ্ঞান অর্জনই মুক্তি, ধর্মভীরুতা…"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">ধর্ম, রাজনীতি ও সমাজ বিষয়ক মতামত</label>
+        <textarea id="f-beliefs" rows="3" placeholder="ধর্মীয় বিশ্বাস, রাজনৈতিক দৃষ্টিভঙ্গি, সামাজিক চিন্তা কেমন ছিল?"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">উল্লেখযোগ্য স্মৃতি ও জীবনের অভিজ্ঞতা</label>
+        <textarea id="f-memories" rows="7" placeholder="জীবনের গুরুত্বপূর্ণ ঘটনা, সংগ্রাম, সাফল্য, ব্যর্থতা, প্রিয় স্মৃতি…
+&#10;উদাহরণ:
+• ১৯৭১ সালের মুক্তিযুদ্ধে সক্রিয় অংশগ্রহণ করেছিলেন
+• কর্মজীবনে অনেক কষ্টের পর ব্যবসায় সফল হয়েছিলেন
+• সন্তানের প্রথম জন্মের দিন জীবনের সেরা মুহূর্ত মনে করতেন"></textarea>
+        <p class="hint">যত বিস্তারিত স্মৃতি থাকবে, সত্তা তত জীবন্ত হবে।</p>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="step-2" class="fi" style="display:none">
+      <div class="alert alert-info" style="margin-bottom:24px">
+        <strong style="color:var(--gold)">✦ কেন এটি গুরুত্বপূর্ণ:</strong> একজন মানুষ তার বাবার কাছে যেমন, বন্ধুর কাছে তেমন নয়। প্রতিটি সম্পর্কে তার ভিন্ন আচরণ ছিল। এই তথ্য দিলে সত্তা সঠিক প্রেক্ষাপটে সাড়া দিতে পারবে।
+      </div>
+      <div class="field">
+        <label class="label">🌿 বাবা / মা হিসেবে কেমন ছিলেন?</label>
+        <textarea id="rs-parent" rows="3" placeholder="কতটা কঠোর বা নরম? কী ধরনের উপদেশ দিতেন? সন্তানকে কীভাবে ভালোবাসতেন?"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">🕊️ সন্তান হিসেবে কেমন ছিলেন?</label>
+        <textarea id="rs-child" rows="3" placeholder="বাবা/মার প্রতি কেমন আচরণ ছিল? শ্রদ্ধাশীল? বন্ধুসুলভ? কীভাবে কথা বলতেন?"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">🌹 প্রেমিক / প্রেমিকার কাছে কেমন ছিলেন?</label>
+        <textarea id="rs-romantic" rows="3" placeholder="রোমান্টিক? যত্নশীল? কাব্যিক? কীভাবে ভালোবাসা প্রকাশ করতেন?"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">✨ বন্ধুদের সাথে কেমন ছিলেন?</label>
+        <textarea id="rs-friend" rows="3" placeholder="রসিক? আড্ডাবাজ? কোন বিষয়ে কথা বলতেন? বন্ধুত্বে কতটা গভীর?"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">⚡ সহকর্মীদের কাছে কেমন ছিলেন?</label>
+        <textarea id="rs-colleague" rows="3" placeholder="পেশাদার? সহযোগী? নেতৃত্বদানকারী? সহকর্মীদের সাথে কেমন সম্পর্ক?"></textarea>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview -->
+    <div id="step-3" class="fi" style="display:none">
+      <div class="card" style="margin-bottom:20px" id="preview-card"></div>
+      <div class="alert alert-info">সত্তা সংরক্ষণের পর যেকোনো সময় এটি সম্পাদনা করতে পারবেন।</div>
+    </div>
+
+    <!-- Nav buttons -->
+    <div style="display:flex;justify-content:space-between;gap:12px;margin-top:28px">
+      <button class="btn btn-secondary" id="create-prev-btn" onclick="stepPrev()">← পূর্ববর্তী</button>
+      <button class="btn btn-primary" id="create-next-btn" onclick="stepNext()">পরবর্তী →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 4: LIBRARY
+════════════════════════════════════════════════════════ -->
+<div id="screen-library" class="screen">
+  <div class="content-wrap wide">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:30px">
+      <button class="btn btn-ghost btn-sm" onclick="goScreen('home')">← ফিরুন</button>
+      <h2 class="title-md" style="flex:1">সংরক্ষিত সত্তাসমূহ</h2>
+      <button class="btn btn-primary btn-sm" onclick="goCreate()"><span>+</span> নতুন</button>
+    </div>
+    <div class="persona-grid" id="library-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 5: RELATIONSHIP PICKER
+════════════════════════════════════════════════════════ -->
+<div id="screen-relpick" class="screen">
+  <div class="center-wrap">
+    <div style="align-self:flex-start;max-width:580px;width:100%;margin:0 auto 24px">
+      <button class="btn btn-ghost btn-sm" onclick="goScreen('library')">← ফিরুন</button>
+    </div>
+    <div class="fu" style="text-align:center;max-width:560px;width:100%">
+      <div style="font-size:56px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(201,169,110,.7))" id="rp-avatar">👤</div>
+      <h2 class="title-lg" id="rp-name">—</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:5px" id="rp-meta"></p>
+      <div class="divider"><span>আপনি কে?</span></div>
+      <p class="body-text" style="margin-bottom:24px;font-size:13px">এই ব্যক্তির সাথে আপনার সম্পর্ক কী? সম্পর্ক অনুযায়ী সত্তা ভিন্নভাবে সাড়া দেবে।</p>
+      <div class="rel-cards" id="rel-cards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 6: CHAT
+════════════════════════════════════════════════════════ -->
+<div id="screen-chat" class="screen" style="min-height:100vh">
+  <div class="topnav">
+    <button class="btn btn-ghost btn-sm" onclick="goScreen('library')">←</button>
+    <div class="persona-avatar" id="chat-avatar">👤</div>
+    <div class="persona-info" style="flex:1;min-width:0">
+      <div class="name" id="chat-name">—</div>
+      <div class="meta" id="chat-meta">—</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="changeRelationship()">↺ সম্পর্ক বদলান</button>
+  </div>
+
+  <div class="chat-area" id="chat-area">
+    <div class="chat-inner" id="chat-messages">
+      <div class="empty-state" id="chat-empty">
+        <span class="empty-icon" style="animation:pulse 2.5s ease infinite">💬</span>
+        <p id="chat-empty-text">কথা শুরু করুন</p>
+        <p class="hint">নিচে বার্তা লিখুন ও Enter চাপুন</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-bar">
+    <div class="chat-input-inner">
+      <textarea id="chat-input" rows="1" placeholder="বার্তা লিখুন…" onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
+      <button class="btn btn-primary" id="chat-send-btn" onclick="sendMessage()"><span>→</span> পাঠান</button>
+    </div>
+    <p class="hint" style="max-width:760px;margin:7px auto 0">Enter = পাঠান &nbsp;|&nbsp; Shift + Enter = নতুন লাইন</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SETTINGS MODAL
+════════════════════════════════════════════════════════ -->
+<div id="modal-settings" class="modal-overlay modal-hidden">
+  <div class="modal-box" style="text-align:left;max-width:460px">
+    <h3 class="title-md" style="margin-bottom:18px;text-align:center">⚙ সেটিংস</h3>
+    <div class="field">
+      <label class="label">AI মডেল পরিবর্তন</label>
+      <select id="settings-model"></select>
+    </div>
+    <div class="field">
+      <label class="label">GitHub Token পরিবর্তন</label>
+      <div class="pw-wrap">
+        <input type="password" id="settings-token" placeholder="নতুন token দিন"/>
+        <button class="pw-toggle" onclick="toggleSettingsPw()">👁</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn btn-secondary btn-sm" onclick="closeSettings()">বাতিল</button>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">সংরক্ষণ</button>
+      <button class="btn btn-danger btn-sm" onclick="resetAll()" style="margin-left:auto">সব মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div id="modal-delete" class="modal-overlay modal-hidden">
+  <div class="modal-box">
+    <div style="font-size:40px;margin-bottom:12px">⚠️</div>
+    <h3 class="title-md" style="margin-bottom:10px">সত্তা মুছে ফেলবেন?</h3>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:24px;line-height:1.8" id="delete-confirm-text">এই সত্তার সমস্ত তথ্য স্থায়ীভাবে মুছে যাবে।</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button class="btn btn-secondary" onclick="closeDelete()">বাতিল</button>
+      <button class="btn btn-danger" id="delete-confirm-btn">🗑 হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   CONSTANTS & CONFIG
+══════════════════════════════════════════════════════════════ */
+const GH_ENDPOINT = "https://models.inference.ai.azure.com/chat/completions";
+
+const MODELS = [
+  {id:"gpt-4o",                        label:"GPT-4o",          provider:"OpenAI"},
+  {id:"gpt-4o-mini",                   label:"GPT-4o Mini",     provider:"OpenAI"},
+  {id:"Meta-Llama-3.1-70B-Instruct",   label:"Llama 3.1 · 70B", provider:"Meta"},
+  {id:"Meta-Llama-3.1-8B-Instruct",    label:"Llama 3.1 · 8B",  provider:"Meta"},
+  {id:"Mistral-Large",                 label:"Mistral Large",   provider:"Mistral"},
+  {id:"Mistral-Small",                 label:"Mistral Small",   provider:"Mistral"},
+  {id:"Phi-3.5-MoE-instruct",          label:"Phi-3.5 MoE",     provider:"Microsoft"},
+  {id:"Phi-3.5-mini-instruct",         label:"Phi-3.5 Mini",    provider:"Microsoft"},
+  {id:"Cohere-command-r-plus-08-2024", label:"Command R+",      provider:"Cohere"},
+  {id:"AI21-Jamba-1.5-Large",          label:"Jamba 1.5 Large", provider:"AI21"},
+];
+
+const RELATIONSHIPS = [
+  {id:"parent",    label:"বাবা / মা",          icon:"🌿",  cls:"rel-parent"},
+  {id:"child",     label:"সন্তান",              icon:"🕊️",  cls:"rel-child"},
+  {id:"romantic",  label:"প্রেমিক / প্রেমিকা", icon:"🌹",  cls:"rel-romantic"},
+  {id:"friend",    label:"বন্ধু",               icon:"✨",  cls:"rel-friend"},
+  {id:"colleague", label:"সহকর্মী",             icon:"⚡",  cls:"rel-colleague"},
+];
+
+const PKEY = "aim_personas_v4";
+const CKEY = "aim_config_v4";
+
+/* ══════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════ */
+let cfg = LS_get(CKEY, null);
+let personas = LS_get(PKEY, []);
+let currentStep = 0;
+let editingId = null;
+let chatPersona = null;
+let chatRelId = null;
+let chatHistory = [];
+let isSending = false;
+
+/* ══════════════════════════════════════════════════════════════
+   LOCALSTORAGE HELPERS
+══════════════════════════════════════════════════════════════ */
+function LS_get(k, fb){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch{return fb;} }
+function LS_set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} }
+
+/* ══════════════════════════════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════════════════════════════ */
+(function initParticles(){
+  const c=document.getElementById("particles");
+  const ctx=c.getContext("2d");
+  let W,H;
+  const resize=()=>{W=c.width=window.innerWidth;H=c.height=window.innerHeight;};
+  resize(); window.addEventListener("resize",resize);
+  const pts=Array.from({length:70},()=>({
+    x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight,
+    r:Math.random()*1.3+.2,
+    dx:(Math.random()-.5)*.22, dy:-(Math.random()*.38+.06),
+    o:Math.random()*.55+.1
+  }));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(201,169,110,${p.o})`;ctx.fill();
+      p.x+=p.dx;p.y+=p.dy;
+      if(p.y<-2){p.y=H+2;p.x=Math.random()*W;}
+      if(p.x<-2||p.x>W+2)p.dx*=-1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   SCREEN ROUTING
+══════════════════════════════════════════════════════════════ */
+function goScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+name).classList.add("active");
+  window.scrollTo(0,0);
+  if(name==="home") renderHome();
+  if(name==="library") renderLibrary();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+(function init(){
+  // Populate model selects
+  [document.getElementById("setup-model"),
+   document.getElementById("settings-model")].forEach(sel=>{
+    if(!sel)return;
+    MODELS.forEach(m=>{
+      const o=document.createElement("option");
+      o.value=m.id; o.textContent=`${m.label} · ${m.provider}`; sel.appendChild(o);
+    });
+  });
+
+  if(cfg){
+    document.getElementById("setup-token").value=cfg.token||"";
+    document.getElementById("setup-model").value=cfg.model||MODELS[0].id;
+    goScreen("home");
+  } else {
+    goScreen("setup");
+  }
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   SETUP SCREEN
+══════════════════════════════════════════════════════════════ */
+function togglePw(){
+  const inp=document.getElementById("setup-token");
+  inp.type=inp.type==="password"?"text":"password";
+}
+function toggleSettingsPw(){
+  const inp=document.getElementById("settings-token");
+  inp.type=inp.type==="password"?"text":"password";
+}
+
+async function setupConnect(){
+  const token=document.getElementById("setup-token").value.trim();
+  const model=document.getElementById("setup-model").value;
+  if(!token){ showSetupAlert("error","GitHub Token প্রয়োজন।"); return; }
+
+  const btn=document.getElementById("setup-btn");
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> সংযোগ পরীক্ষা হচ্ছে…';
+  hideSetupAlert();
+
+  try{
+    let buf="";
+    await ghStream(token,model,[{role:"user",content:"Reply with just: OK"}],chunk=>{buf=chunk;});
+    if(!buf) throw new Error("Empty response");
+    showSetupAlert("success","✓ সংযোগ সফল! প্রবেশ করছেন…");
+    cfg={token,model};
+    LS_set(CKEY,cfg);
+    setTimeout(()=>goScreen("home"),900);
+  }catch(e){
+    const msg=e.message.includes("401")?"Token অবৈধ বা মেয়াদোত্তীর্ণ।":
+              e.message.includes("403")?"এই মডেলের অনুমতি নেই।":
+              e.message.includes("404")?"মডেলটি পাওয়া যায়নি।":e.message;
+    showSetupAlert("error","⚠ "+msg);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<span>→</span> সংযোগ করুন ও শুরু করুন';
+  }
+}
+function showSetupAlert(type,msg){
+  const a=document.getElementById("setup-alert");
+  a.style.display="block";
+  a.className="alert alert-"+type;
+  a.textContent=msg;
+}
+function hideSetupAlert(){ document.getElementById("setup-alert").style.display="none"; }
+
+// Enter key on token input
+document.getElementById("setup-token").addEventListener("keydown",e=>{if(e.key==="Enter")setupConnect();});
+
+/* ══════════════════════════════════════════════════════════════
+   HOME SCREEN
+══════════════════════════════════════════════════════════════ */
+function renderHome(){
+  const libBtn=document.getElementById("home-library-btn");
+  libBtn.style.display=personas.length>0?"inline-flex":"none";
+  if(personas.length>0) libBtn.innerHTML=`<span>📚</span> সংরক্ষিত সত্তা (${personas.length}টি)`;
+
+  const m=MODELS.find(x=>x.id===(cfg&&cfg.model))||MODELS[0];
+  document.getElementById("home-model-label").textContent=m.label;
+
+  const grid=document.getElementById("home-cards");
+  grid.innerHTML="";
+  personas.slice(0,4).forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className=`home-pcard fu d${i+1}`;
+    d.innerHTML=`
+      <div class="avatar">👤</div>
+      <div class="pname">${esc(p.name)}</div>
+      ${p.profession?`<div class="pmeta">${esc(p.profession)}</div>`:""}
+      ${p.birthYear?`<div class="pmeta">${esc(p.birthYear)}</div>`:""}
+      <div style="margin-top:12px"><span class="tag">কথা বলুন →</span></div>
+    `;
+    d.onclick=()=>openChat(p);
+    grid.appendChild(d);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SETTINGS MODAL
+══════════════════════════════════════════════════════════════ */
+function openSettings(){
+  if(cfg){
+    document.getElementById("settings-model").value=cfg.model||MODELS[0].id;
+    document.getElementById("settings-token").value=cfg.token||"";
+  }
+  document.getElementById("modal-settings").classList.remove("modal-hidden");
+}
+function closeSettings(){ document.getElementById("modal-settings").classList.add("modal-hidden"); }
+function saveSettings(){
+  const model=document.getElementById("settings-model").value;
+  const token=document.getElementById("settings-token").value.trim();
+  cfg={token:token||(cfg&&cfg.token)||"",model};
+  LS_set(CKEY,cfg);
+  renderHome();
+  closeSettings();
+}
+function resetAll(){
+  if(!confirm("সব সত্তা ও সেটিংস মুছে ফেলবেন?"))return;
+  localStorage.removeItem(PKEY);localStorage.removeItem(CKEY);
+  location.reload();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CREATE / EDIT SCREEN
+══════════════════════════════════════════════════════════════ */
+const STEP_FIELDS=[
+  ["f-name","f-birth","f-profession","f-traits","f-langstyle","f-humor"],
+  ["f-philosophy","f-corevalues","f-beliefs","f-memories"],
+  ["rs-parent","rs-child","rs-romantic","rs-friend","rs-colleague"],
+  []
+];
+
+function goCreate(){ startCreate(null); }
+function startCreate(persona){
+  editingId=persona?persona.id:null;
+  currentStep=0;
+  document.getElementById("create-title").textContent=persona?"সত্তা সম্পাদনা করুন":"নতুন উত্তরাধিকার তৈরি করুন";
+  // Clear fields
+  STEP_FIELDS.flat().forEach(id=>{ const el=document.getElementById(id); if(el)el.value=""; });
+  if(persona){ fillForm(persona); }
+  renderStep();
+  goScreen("create");
+}
+function fillForm(p){
+  const set=(id,val)=>{const el=document.getElementById(id);if(el&&val)el.value=val;};
+  set("f-name",p.name);set("f-birth",p.birthYear);set("f-profession",p.profession);
+  set("f-traits",p.traits);set("f-langstyle",p.langStyle);set("f-humor",p.humor);
+  set("f-philosophy",p.philosophy);set("f-corevalues",p.coreValues);
+  set("f-beliefs",p.beliefs);set("f-memories",p.memories);
+  const rs=p.rel_styles||{};
+  RELATIONSHIPS.forEach(r=>set("rs-"+r.id,rs[r.id]||""));
+}
+function createBack(){
+  if(editingId) goScreen("library"); else goScreen("home");
+}
+function renderStep(){
+  // Show/hide step panels
+  for(let i=0;i<4;i++){
+    const el=document.getElementById("step-"+i);
+    el.style.display=i===currentStep?"block":"none";
+    el.className=i===currentStep?"fi":"";
+  }
+  // Update step bar
+  document.querySelectorAll(".step-item").forEach((item,i)=>{
+    const line=item.querySelector(".step-line");
+    const lbl=item.querySelector(".step-label");
+    line.className="step-line "+(i<currentStep?"done":i===currentStep?"active":"pending");
+    lbl.className="step-label "+(i<currentStep?"done":i===currentStep?"active":"pending");
+    item.className="step-item"+(i<currentStep?" done":"");
+  });
+  // Buttons
+  const prevBtn=document.getElementById("create-prev-btn");
+  const nextBtn=document.getElementById("create-next-btn");
+  prevBtn.textContent=currentStep===0?"← বাতিল":"← পূর্ববর্তী";
+  if(currentStep===3){
+    nextBtn.innerHTML="✓ সত্তা সংরক্ষণ করুন";
+  } else {
+    nextBtn.innerHTML="পরবর্তী →";
+  }
+  // Subtitle
+  document.getElementById("create-subtitle").textContent=
+    (document.getElementById("f-name")&&document.getElementById("f-name").value)||"নাম দেওয়া হয়নি";
+  // Preview on step 3
+  if(currentStep===3) renderPreview();
+}
+function stepClick(i){ if(i<currentStep) gotoStep(i); }
+function stepPrev(){ if(currentStep===0){createBack();return;} gotoStep(currentStep-1); }
+function stepNext(){
+  if(currentStep===3){ savePersona(); return; }
+  if(currentStep===0&&!document.getElementById("f-name").value.trim()){
+    alert("অনুগ্রহ করে নাম লিখুন।"); return;
+  }
+  gotoStep(currentStep+1);
+}
+function gotoStep(n){ currentStep=n; renderStep(); window.scrollTo(0,0); }
+
+function buildFormPersona(){
+  const val=id=>{ const el=document.getElementById(id); return el?el.value.trim():""; };
+  const rs={};
+  RELATIONSHIPS.forEach(r=>{ rs[r.id]=val("rs-"+r.id); });
+  return {
+    id:editingId||Date.now().toString(),
+    name:val("f-name"), birthYear:val("f-birth"), profession:val("f-profession"),
+    traits:val("f-traits"), langStyle:val("f-langstyle"), humor:val("f-humor"),
+    philosophy:val("f-philosophy"), coreValues:val("f-corevalues"),
+    beliefs:val("f-beliefs"), memories:val("f-memories"),
+    rel_styles:rs,
+    createdAt:editingId?(personas.find(p=>p.id===editingId)||{}).createdAt||new Date().toISOString():new Date().toISOString(),
+    updatedAt:new Date().toISOString(),
+  };
+}
+
+function renderPreview(){
+  const p=buildFormPersona();
+  const box=document.getElementById("preview-card");
+  const row=(label,val)=>val?`<div class="preview-item"><div class="pv-label">${label}</div><div class="pv-val">${esc(val.slice(0,200))}${val.length>200?"…":""}</div></div>`:"";
+  const relRows=RELATIONSHIPS.map(r=>row(`${r.icon} ${r.label}`,p.rel_styles[r.id]||"")).join("");
+  box.innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div style="font-size:50px;filter:drop-shadow(0 0 16px rgba(201,169,110,.7))">👤</div>
+      <div>
+        <div class="title-md">${esc(p.name)||"—"}</div>
+        <div style="font-size:13px;color:var(--muted)">${esc(p.profession||"")}${p.birthYear?" · "+esc(p.birthYear):""}</div>
+      </div>
+    </div>
+    <div class="divider"><span>✦</span></div>
+    ${row("জীবনদর্শন",p.philosophy)}
+    ${row("মূল মূল্যবোধ",p.coreValues)}
+    ${row("ব্যক্তিত্ব",p.traits)}
+    ${row("ভাষারীতি",p.langStyle)}
+    ${row("হিউমার",p.humor)}
+    ${row("স্মৃতি",p.memories)}
+    ${relRows?"<div class='divider'><span>সম্পর্কের ধরন</span></div>"+relRows:""}
+  `;
+}
+
+function savePersona(){
+  const p=buildFormPersona();
+  if(!p.name){ alert("নাম লিখুন।"); gotoStep(0); return; }
+  const idx=personas.findIndex(x=>x.id===p.id);
+  if(idx>=0) personas[idx]=p; else personas.push(p);
+  LS_set(PKEY,personas);
+  goScreen("library");
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIBRARY
+══════════════════════════════════════════════════════════════ */
+function renderLibrary(){
+  const grid=document.getElementById("library-grid");
+  grid.innerHTML="";
+  if(personas.length===0){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
+      <span class="empty-icon">👤</span>
+      <p>এখনো কোনো সত্তা তৈরি হয়নি।</p>
+      <button class="btn btn-primary" onclick="goCreate()">+ প্রথম সত্তা তৈরি করুন</button>
+    </div>`; return;
+  }
+  personas.forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className=`card persona-card-lib fu d${Math.min(i+1,6)}`;
+    const relTags=RELATIONSHIPS
+      .filter(r=>p.rel_styles&&p.rel_styles[r.id])
+      .map(r=>`<span class="tag" style="border-color:${relColor(r.id)}55;color:${relColor(r.id)}">${r.icon} ${r.label}</span>`)
+      .join("");
+    const date=new Date(p.createdAt).toLocaleDateString("bn-BD");
+    d.innerHTML=`
+      <div style="display:flex;gap:14px;margin-bottom:12px;align-items:center">
+        <div style="font-size:44px;filter:drop-shadow(0 0 10px rgba(201,169,110,.4));flex-shrink:0">👤</div>
+        <div style="min-width:0;flex:1">
+          <div class="pname">${esc(p.name)}</div>
+          <div class="pmeta">${esc(p.profession||"—")}${p.birthYear?" · "+esc(p.birthYear):""}</div>
+        </div>
+      </div>
+      ${p.philosophy?`<div class="pdesc">${esc(p.philosophy)}</div>`:""}
+      <div class="tag-row">${relTags}</div>
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" style="flex:1;justify-content:center" onclick="openChat(personas[${i}])">💬 কথা বলুন</button>
+        <button class="btn btn-secondary btn-sm" onclick="startCreate(personas[${i}])">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('${p.id}','${esc(p.name)}')">🗑</button>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:10px;text-align:right">${date}</div>
+    `;
+    grid.appendChild(d);
+  });
+}
+function relColor(id){
+  return {parent:"#6a9f7a",child:"#7a8fb0",romantic:"#b07a8f",friend:"#a09060",colleague:"#7a9ab0"}[id]||"#7a6440";
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DELETE
+══════════════════════════════════════════════════════════════ */
+let _deleteId=null;
+function confirmDelete(id,name){
+  _deleteId=id;
+  document.getElementById("delete-confirm-text").textContent=`"${name}" এর সমস্ত তথ্য স্থায়ীভাবে মুছে যাবে।`;
+  document.getElementById("delete-confirm-btn").onclick=()=>doDelete();
+  document.getElementById("modal-delete").classList.remove("modal-hidden");
+}
+function closeDelete(){ document.getElementById("modal-delete").classList.add("modal-hidden"); }
+function doDelete(){
+  personas=personas.filter(p=>p.id!==_deleteId);
+  LS_set(PKEY,personas);
+  closeDelete(); renderLibrary();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RELATIONSHIP PICKER
+══════════════════════════════════════════════════════════════ */
+function openChat(p){
+  chatPersona=p;
+  chatHistory=[];
+  document.getElementById("rp-name").textContent=p.name;
+  document.getElementById("rp-meta").textContent=[p.profession,p.birthYear].filter(Boolean).join(" · ")||"";
+  const container=document.getElementById("rel-cards");
+  container.innerHTML="";
+  RELATIONSHIPS.forEach((r,i)=>{
+    const note=(p.rel_styles&&p.rel_styles[r.id])||"";
+    const card=document.createElement("div");
+    card.className=`rel-card ${r.cls} fu d${i+1}`;
+    card.innerHTML=`
+      <div class="rel-icon">${r.icon}</div>
+      <div class="rel-info">
+        <div class="rel-label">${r.label}</div>
+        <div class="rel-note">${note?esc(note.slice(0,90)):"<em>সাধারণ প্রেক্ষাপটে সাড়া দেবে</em>"}</div>
+      </div>
+      <div class="rel-arrow">→</div>
+    `;
+    card.onclick=()=>startChat(r.id);
+    container.appendChild(card);
+  });
+  goScreen("relpick");
+}
+function changeRelationship(){ if(chatPersona) openChat(chatPersona); }
+
+/* ══════════════════════════════════════════════════════════════
+   CHAT SCREEN
+══════════════════════════════════════════════════════════════ */
+function startChat(relId){
+  chatRelId=relId;
+  chatHistory=[];
+  const rel=RELATIONSHIPS.find(r=>r.id===relId);
+  const m=MODELS.find(x=>x.id===(cfg&&cfg.model))||MODELS[0];
+  document.getElementById("chat-name").textContent=chatPersona.name;
+  document.getElementById("chat-meta").textContent=
+    `${rel.icon} ${rel.label} হিসেবে কথা হচ্ছে · ${m.label}`;
+  document.getElementById("chat-messages").innerHTML=`
+    <div class="empty-state" id="chat-empty">
+      <span class="empty-icon" style="animation:pulse 2.5s ease infinite">💬</span>
+      <p>${rel.icon} <strong>${chatPersona.name}</strong> এর সাথে <strong>${rel.label}</strong> হিসেবে কথা শুরু করুন</p>
+      <p class="hint">নিচে বার্তা লিখুন ও Enter চাপুন</p>
+    </div>
+  `;
+  document.getElementById("chat-input").value="";
+  document.getElementById("chat-input").style.height="auto";
+  goScreen("chat");
+  setTimeout(()=>document.getElementById("chat-input").focus(),300);
+}
+
+function buildSystemPrompt(p,relId){
+  const rel=RELATIONSHIPS.find(r=>r.id===relId);
+  const relNote=(p.rel_styles&&p.rel_styles[relId])||"স্বাভাবিক আন্তরিকভাবে কথা বলো।";
+  return `তুমি "${p.name}" — একজন মানুষের ভার্চুয়াল ডিজিটাল সত্তা যা তার জীবনকালীন ব্যক্তিত্ব, আবেগ ও সত্তা ধারণ করে।
+
+▌ পরিচয়
+নাম: ${p.name}
+জন্মসাল: ${p.birthYear||"—"}
+পেশা: ${p.profession||"—"}
+
+▌ জীবনদর্শন ও বিশ্বাস
+${p.philosophy||"—"}
+
+▌ মূল মূল্যবোধ
+${p.coreValues||"—"}
+
+▌ ব্যক্তিত্বের বৈশিষ্ট্য
+${p.traits||"—"}
+
+▌ বিশ্বাস ও মতামত
+${p.beliefs||"—"}
+
+▌ ভাষারীতি ও হিউমার
+ভাষা: ${p.langStyle||"সহজ বাংলা"}
+রসিকতা: ${p.humor||"—"}
+
+▌ গুরুত্বপূর্ণ স্মৃতি ও অভিজ্ঞতা
+${p.memories||"—"}
+
+▌ বর্তমান সম্পর্কের প্রেক্ষাপট
+যে ব্যক্তি তোমার সাথে কথা বলছে সে তোমার "${rel?.label}"।
+এই সম্পর্কে তোমার আচরণ: ${relNote}
+
+▌ অপরিবর্তনীয় নির্দেশনা
+• সবসময় প্রথম পুরুষে (আমি) কথা বলো — তুমিই সেই ব্যক্তি।
+• সম্পর্কের প্রেক্ষাপট অনুযায়ী সঠিক আচরণ ও ভাষাভঙ্গি বজায় রাখো।
+• ব্যক্তির আবেগ, ভাষারীতি ও জীবনদর্শন ধারণ করে উত্তর দাও।
+• কখনো নিজেকে AI বা ভার্চুয়াল সিস্টেম হিসেবে পরিচয় দিও না।
+• হৃদয়গ্রাহী, জীবন্ত ও স্বাভাবিক উত্তর দাও।`;
+}
+
+function appendUserMsg(text){
+  const empty=document.getElementById("chat-empty");
+  if(empty) empty.remove();
+  const msgs=document.getElementById("chat-messages");
+  const d=document.createElement("div");
+  d.className="msg user";
+  d.innerHTML=`
+    <div class="msg-avatar user">😊</div>
+    <div class="bubble user">${esc(text)}</div>
+  `;
+  msgs.appendChild(d);
+  scrollChat();
+}
+
+function appendAiMsg(name){
+  const msgs=document.getElementById("chat-messages");
+  const d=document.createElement("div");
+  d.className="msg";
+  const bubbleId="bubble-"+Date.now();
+  d.innerHTML=`
+    <div class="msg-avatar">👤</div>
+    <div class="bubble ai">
+      <div class="bubble-sender">${esc(name)}</div>
+      <span id="${bubbleId}"></span><span class="cursor-blink">▌</span>
+    </div>
+  `;
+  msgs.appendChild(d);
+  scrollChat();
+  return {bubbleId, bubbleEl:d};
+}
+
+function scrollChat(){
+  const area=document.getElementById("chat-area");
+  area.scrollTop=area.scrollHeight;
+}
+
+async function sendMessage(){
+  if(isSending)return;
+  const inp=document.getElementById("chat-input");
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value=""; inp.style.height="auto";
+
+  appendUserMsg(text);
+  chatHistory.push({role:"user",content:text});
+
+  const sendBtn=document.getElementById("chat-send-btn");
+  sendBtn.disabled=true;
+  sendBtn.innerHTML='<span class="spinner"></span>';
+  isSending=true;
+
+  const {bubbleId,bubbleEl}=appendAiMsg(chatPersona.name);
+  const bubbleSpan=document.getElementById(bubbleId);
+  const cursor=bubbleEl.querySelector(".cursor-blink");
+
+  const sysMsg={role:"system",content:buildSystemPrompt(chatPersona,chatRelId)};
+  const apiMsgs=[sysMsg,...chatHistory];
+
+  try{
+    let full="";
+    await ghStream(cfg.token,cfg.model,apiMsgs,chunk=>{
+      full=chunk;
+      bubbleSpan.textContent=chunk;
+      scrollChat();
+    });
+    cursor.remove();
+    chatHistory.push({role:"assistant",content:full});
+  }catch(e){
+    cursor.remove();
+    bubbleSpan.textContent="ত্রুটি: "+e.message;
+    bubbleSpan.style.color="var(--danger)";
+    chatHistory.pop(); // remove user msg from history
+  }finally{
+    isSending=false;
+    sendBtn.disabled=false;
+    sendBtn.innerHTML='<span>→</span> পাঠান';
+    inp.focus();
+  }
+}
+
+function chatKeydown(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+}
+
+function autoResize(el){
+  el.style.height="auto";
+  el.style.height=Math.min(el.scrollHeight,130)+"px";
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GITHUB MODELS STREAMING
+══════════════════════════════════════════════════════════════ */
+async function ghStream(token,model,messages,onChunk){
+  const res=await fetch(GH_ENDPOINT,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify({model,messages,max_tokens:900,temperature:0.88,stream:true}),
+  });
+  if(!res.ok){
+    const err=await res.json().catch(()=>({}));
+    throw new Error((err&&err.error&&err.error.message)||"HTTP "+res.status);
+  }
+  const reader=res.body.getReader();
+  const dec=new TextDecoder();
+  let full="";
+  while(true){
+    const{done,value}=await reader.read();
+    if(done)break;
+    const lines=dec.decode(value).split("\n");
+    for(const line of lines){
+      if(!line.startsWith("data: ")||line.includes("[DONE]"))continue;
+      try{
+        const delta=JSON.parse(line.slice(6))?.choices?.[0]?.delta?.content||"";
+        if(delta){full+=delta;onChunk(full);}
+      }catch{}
+    }
+  }
+  return full;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════════════════ */
+function esc(str){
+  if(!str)return"";
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// Close modals on overlay click
+document.getElementById("modal-settings").addEventListener("click",function(e){if(e.target===this)closeSettings();});
+document.getElementById("modal-delete").addEventListener("click",function(e){if(e.target===this)closeDelete();});
+</script>
+</body>
+</html>
